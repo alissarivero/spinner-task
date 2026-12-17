@@ -746,6 +746,45 @@ const startAnimalCalibration = () => {
   };
 };
 
+// Accuracy check: dress each validation dot as a picture. The plugin still
+// measures from the original 30 px circle (it reads the box before this runs).
+// star, balloon, rainbow, ice cream, unicorn, soccer, blossom, rocket, gift, sun, lollipop, butterfly
+const VALIDATION_EMOJIS = [
+  "\u2B50", "\u{1F388}", "\u{1F308}", "\u{1F366}", "\u{1F984}", "\u26BD",
+  "\u{1F338}", "\u{1F680}", "\u{1F381}", "\u2600\uFE0F", "\u{1F36D}", "\u{1F98B}",
+];
+
+const startValidationEmojis = () => {
+  const container = document.getElementById("webgazer-validate-container");
+  if (!container) return () => {};
+
+  const faces = VALIDATION_EMOJIS.slice();
+  for (let i = faces.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [faces[i], faces[j]] = [faces[j], faces[i]];
+  }
+  let next = 0;
+
+  const decorate = () => {
+    const point = container.querySelector(".validation-point");
+    if (!point || point.classList.contains("validation-emoji")) return;
+    const { left, top } = point.style;
+    point.style.cssText = `left:${left};top:${top};`;
+    point.className = "validation-emoji";
+    const face = document.createElement("span");
+    face.className = "validation-emoji-face";
+    face.textContent = faces[next % faces.length];
+    next += 1;
+    point.appendChild(face);
+  };
+
+  const observer = new MutationObserver(decorate);
+  observer.observe(container, { childList: true });
+  decorate();
+
+  return () => observer.disconnect();
+};
+
 // green confetti burst for landing on 5
 const launchGreenConfetti = () => {
   const canvas = document.createElement("canvas");

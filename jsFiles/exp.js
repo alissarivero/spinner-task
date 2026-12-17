@@ -235,6 +235,7 @@ const exp = (function() {
     };
 
     let stopAnimalCalibration = null;
+    let stopValidationEmojis = null;
 
     p.calibration = {
         type: jsPsychWebgazerCalibrate,
@@ -260,8 +261,8 @@ const exp = (function() {
         type: jsPsychHtmlButtonResponse,
         stimulus: `
           <div class='parent'>
-            <p>Now some dots will appear on the screen, one at a time.</p>
-            <p>Look right at each dot until it goes away. You don't need to click!</p>
+            <p>Now some pictures will appear on the screen, one at a time.</p>
+            <p>Look right at each picture until it goes away. You don't need to click!</p>
           </div>
         `,
         choices: ["Ready"],
@@ -277,7 +278,12 @@ const exp = (function() {
         validation_duration: 2000,
         show_validation_data: false,
         data: { phase },
+        on_load: function() {
+            stopValidationEmojis = startValidationEmojis();
+        },
         on_finish: function(data) {
+            if (stopValidationEmojis) stopValidationEmojis();
+            stopValidationEmojis = null;
             if (jsPsych.extensions.webgazer) jsPsych.extensions.webgazer.stopMouseCalibration();
             Object.assign(data, summarizeValidation(data.raw_gaze, 150));
             data.raw_gaze = null;
