@@ -5,7 +5,7 @@ window.saveDataAcrossSessions = false;
 // Session data goes to Zenodo through DataPipe (pipe.jspsych.org), which writes
 // each upload as a file in the Zenodo deposition linked to this experiment ID.
 // Data is never downloaded onto the participant's computer.
-const DATAPIPE_EXPERIMENT_ID = "DM7NGSQ4xpi8";
+const DATAPIPE_EXPERIMENT_ID = "Rx9BBBGPvE8F";
 const DATAPIPE_URL = "https://pipe.jspsych.org/api/data/";
 
 // Gzip the JSON body when the browser supports it (DataPipe 32 MB / 60 s caps).
