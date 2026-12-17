@@ -218,7 +218,7 @@ data <- purrr::map_dfr(csv_files, function(path) {
 
 char_keep <- intersect(
   c(
-    "row_type", "subject", "run_mode", "session_code", "source_file",
+    "row_type", "subject", "age_group", "run_mode", "session_code", "source_file",
     "phase", "trial_type", "spinner_type", "near_edge", "shape", "shape_trigger",
     "average_offset", "validation_points", "percent_in_roi", "val_point_median_px",
     "eye_tracking"

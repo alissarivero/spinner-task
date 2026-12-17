@@ -50,7 +50,18 @@ const exp = (function() {
             </ul>
             <label class="home-entry-label" for="home-participant-id">Participant number</label>
             <input id="home-participant-id" class="home-entry-input" type="text" autocomplete="off" />
-            <p id="home-error" class="home-entry-error" hidden>Please enter a participant number.</p>
+            <p class="home-entry-label home-entry-age-label">Participant</p>
+            <div class="home-entry-age" role="radiogroup" aria-label="Participant">
+              <label class="home-entry-age-option">
+                <input type="radio" name="home-age-group" value="child" />
+                Child
+              </label>
+              <label class="home-entry-age-option">
+                <input type="radio" name="home-age-group" value="adult" />
+                Adult
+              </label>
+            </div>
+            <p id="home-error" class="home-entry-error" hidden>Please enter a participant number and choose Child or Adult.</p>
             <div class="home-entry-actions">
               <button type="button" id="home-start" class="jspsych-btn">Start</button>
               <button type="button" id="home-test" class="jspsych-btn home-entry-test">Skip to wheels (test)</button>
@@ -72,21 +83,32 @@ const exp = (function() {
             const showTest = new URLSearchParams(window.location.search).get("test") === "1";
             testBtn.hidden = !showTest;
 
+            const selectedAgeGroup = () => {
+                const chosen = document.querySelector('input[name="home-age-group"]:checked');
+                return chosen ? chosen.value : "";
+            };
+
             const finish = (mode, id) => {
+                const group = selectedAgeGroup();
+                if (!id || !group) {
+                    if (err) err.hidden = false;
+                    if (!id) input.focus();
+                    return;
+                }
                 runMode = mode;
+                ageGroup = group;
                 setSubject(id);
                 installStudyFocusGuard();
-                jsPsych.finishTrial({ phase: "home", run_mode: mode, subject: id });
+                jsPsych.finishTrial({
+                    phase: "home",
+                    run_mode: mode,
+                    subject: id,
+                    age_group: group,
+                });
             };
 
             startBtn.addEventListener("click", () => {
-                const id = (input.value || "").trim();
-                if (!id) {
-                    if (err) err.hidden = false;
-                    input.focus();
-                    return;
-                }
-                finish("full", id);
+                finish("full", (input.value || "").trim());
             });
 
             testBtn.addEventListener("click", () => {
@@ -233,8 +255,7 @@ const exp = (function() {
         },
     };
 
-    // Accuracy check on the frozen gaze model: run once after calibration and
-    // once after the bonus spin, so offsets can be compared for drift.
+    // Accuracy check on the frozen gaze model, once after calibration.
     const makeValidationInstructions = (phase) => ({
         type: jsPsychHtmlButtonResponse,
         stimulus: `
@@ -265,8 +286,6 @@ const exp = (function() {
 
     p.validationPreInstructions = makeValidationInstructions("eyetracking_validation_pre_instructions");
     p.validationPre = makeValidation("eyetracking_validation_pre");
-    p.validationPostInstructions = makeValidationInstructions("eyetracking_validation_post_instructions");
-    p.validationPost = makeValidation("eyetracking_validation_post");
 
     p.calibrationDone = {
         type: jsPsychHtmlButtonResponse,
@@ -1309,10 +1328,6 @@ fullPath.push(
         exp.bonusChoice,
         exp.bonusSpin,
     ]),
-    {
-        timeline: [exp.validationPostInstructions, exp.validationPost],
-        conditional_function: () => !skipEyeTracking,
-    },
     ...attachGaze([exp.outroVideo])
 );
 

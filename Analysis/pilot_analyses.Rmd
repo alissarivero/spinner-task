@@ -274,7 +274,7 @@ for (nm in c("session_code", "phase", "bonus_round", "round", "spinner_type",
 
 char_keep <- intersect(
   c(
-    "row_type", "subject", "run_mode", "session_code", "source_file",
+    "row_type", "subject", "age_group", "run_mode", "session_code", "source_file",
     "phase", "trial_type", "internal_node_id", "user_agent",
     "spinner_type", "order_perm", "chosen_spinner",
     "high_outcome_order", "medium_outcome_order", "half51_outcome_order",
@@ -697,7 +697,7 @@ ggplot(spin_n_data, aes(x = spinner_type, y = n_spins, group = participant_id)) 
 
 # Eye-tracking QC (data quality)
 
-Accuracy comes from the 5-point checks right after calibration (`pre`) and after the bonus spin (`post`). The gaze model is frozen after calibration (no click or mouse retraining), so post minus pre is drift. Offsets are viewport px, the same space as `gaze_x` / `gaze_y`. Timing (display frame rate, long frames over 50 ms, WebGazer and Face Landmarker sample rates) is logged per gaze-tracked trial and summarized over main-task wheels.
+Accuracy comes from the 5-point check right after calibration (`pre`). The post-task check was removed; older CSVs may still have a `post` row. Offsets are viewport px, the same space as `gaze_x` / `gaze_y`. Timing (display frame rate, long frames over 50 ms, WebGazer and Face Landmarker sample rates) is logged per gaze-tracked trial and summarized over main-task wheels.
 
 Provisional flags, reported only (nobody is excluded yet): pre-check median offset > 200 px, or median WebGazer rate < 15 Hz. Older sessions without these fields show `NA`.
 

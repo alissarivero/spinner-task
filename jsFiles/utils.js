@@ -75,7 +75,7 @@ const LAYOUT_FIELDS = [
 ];
 const CSV_TRIAL_FIELDS = [
     // identity
-    "subject", "run_mode", "session_code", "trial_index", "trial_type", "phase", "time_elapsed", "internal_node_id",
+    "subject", "age_group", "run_mode", "session_code", "trial_index", "trial_type", "phase", "time_elapsed", "internal_node_id",
     // device and browser
     "screen_w", "screen_h", "device_pixel_ratio", "user_agent",
     // design
@@ -421,13 +421,14 @@ jsPsych.data.addProperties({
 let subject_id = null;
 let filename = "pending.csv";
 let runMode = null;
+let ageGroup = null;
 
 const setSubject = (id) => {
     subject_id = String(id).trim();
     // timestamp keeps re-entered participant numbers (and every "test" run) from
     // colliding — DataPipe rejects a filename that already exists in the project
     filename = `${subject_id}_${fileTimestamp()}.csv`;
-    jsPsych.data.addProperties({ subject: subject_id, run_mode: runMode });
+    jsPsych.data.addProperties({ subject: subject_id, run_mode: runMode, age_group: ageGroup });
     getDistractorSchedule(); // fix the shape schedule before any wheel appears
 };
 
